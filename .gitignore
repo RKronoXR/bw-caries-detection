@@ -36,3 +36,7 @@ Thumbs.db
 # Ultralytics outputs
 runs/
 *.pt
+
+# Trained model outputs
+models/trained/*
+!models/trained/.gitkeep
