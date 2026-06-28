@@ -1,0 +1,32 @@
+dataset:
+  version: dataset_v001
+  raw_dir: data/raw/mendeley_caries_bitewings
+  output_dir: data/processed/dataset_v001
+  annotation_format: coco
+  task: detection
+  model_target: yolo11m
+
+classes:
+  mode: severity_8_classes
+  names:
+    0: E0
+    1: E1
+    2: E2
+    3: E3
+    4: E4
+    5: N1
+    6: N2
+    7: N3
+
+split:
+  seed: 42
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+outputs:
+  yolo: true
+  masks_from_bboxes: true
+  lesion_crops: true
+  lesion_metadata: true
+  manifest: true
