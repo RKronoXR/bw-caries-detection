@@ -2,6 +2,9 @@ from pathlib import Path
 import shutil
 import uuid
 
+import cv2
+import numpy as np
+
 from fastapi import FastAPI, File, UploadFile, Form
 from ultralytics import YOLO
 
@@ -46,9 +49,30 @@ def predict(
     )
 
     detections = []
+    save_dir = Path(results[0].save_dir)
+    mask_dir = save_dir / "masks"
+    mask_dir.mkdir(parents=True, exist_ok=True)
+
+    original = cv2.imread(str(input_path), cv2.IMREAD_GRAYSCALE)
+    if original is None:
+        raise ValueError(f"Could not read image: {input_path}")
+
+    binary_mask = np.zeros_like(original, dtype=np.uint8)
+    class_mask = np.zeros_like(original, dtype=np.uint8)
+
     for result in results:
         for box in result.boxes:
             cls_id = int(box.cls[0])
+            x1, y1, x2, y2 = [int(round(x)) for x in box.xyxy[0].tolist()]
+
+            x1 = max(0, min(x1, original.shape[1] - 1))
+            x2 = max(0, min(x2, original.shape[1] - 1))
+            y1 = max(0, min(y1, original.shape[0] - 1))
+            y2 = max(0, min(y2, original.shape[0] - 1))
+
+            binary_mask[y1:y2, x1:x2] = 255
+            class_mask[y1:y2, x1:x2] = cls_id + 1
+
             detections.append({
                 "class_id": cls_id,
                 "class_name": result.names[cls_id],
@@ -56,11 +80,19 @@ def predict(
                 "xyxy": [float(x) for x in box.xyxy[0].tolist()],
             })
 
+    binary_mask_path = mask_dir / "binary_mask.png"
+    class_mask_path = mask_dir / "class_mask.png"
+
+    cv2.imwrite(str(binary_mask_path), binary_mask)
+    cv2.imwrite(str(class_mask_path), class_mask)
+
     return {
         "image_id": image_id,
         "filename": file.filename,
         "confidence_threshold": conf,
         "num_detections": len(detections),
         "detections": detections,
-        "output_dir": str(results[0].save_dir),
+        "output_dir": str(save_dir),
+        "binary_mask_path": str(binary_mask_path),
+        "class_mask_path": str(class_mask_path),
     }

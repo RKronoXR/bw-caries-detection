@@ -248,3 +248,22 @@ if st.session_state.result is not None:
             file_name=label_path.name,
             mime="text/plain",
         )
+
+    binary_mask_path = Path(result["binary_mask_path"])
+    class_mask_path = Path(result["class_mask_path"])
+
+    if binary_mask_path.exists():
+        st.download_button(
+            "Download binary mask",
+            data=binary_mask_path.read_bytes(),
+            file_name="binary_mask.png",
+            mime="image/png",
+        )
+
+    if class_mask_path.exists():
+        st.download_button(
+            "Download class mask",
+            data=class_mask_path.read_bytes(),
+            file_name="class_mask.png",
+            mime="image/png",
+        )
