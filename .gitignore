@@ -29,3 +29,6 @@ experiments/*
 # OS
 .DS_Store
 Thumbs.db
+
+# Python packaging
+*.egg-info/
