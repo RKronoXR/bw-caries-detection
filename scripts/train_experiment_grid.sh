@@ -15,7 +15,7 @@ run_exp () {
   echo "Starting ${EXP_NAME}"
   echo "Log: ${LOG_FILE}"
 
-  PYTHONUNBUFFERED=1 python -u scripts/train_yolo.py \
+  PYTHONUNBUFFERED=1 .venv/bin/python -u scripts/train_yolo.py \
     --model "${MODEL}" \
     --data data/processed/dataset_v001/dataset.yaml \
     --epochs 500 \
