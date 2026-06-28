@@ -9,7 +9,6 @@ run_exp () {
   IMGSZ="$3"
   BATCH="$4"
   OPTIMIZER="$5"
-  LR0="$6"
   LOG_FILE="logs/training/${EXP_NAME}.log"
 
   echo "Starting ${EXP_NAME}"
@@ -23,7 +22,7 @@ run_exp () {
     --save-period 10 \
     --imgsz "${IMGSZ}" \
     --batch "${BATCH}" \
-    --workers 8 \
+    --workers 4 \
     --device 0 \
     --seed 42 \
     --optimizer "${OPTIMIZER}" \
@@ -37,8 +36,8 @@ run_exp () {
     2>&1 | tee "${LOG_FILE}"
 }
 
-run_exp EXP-0003-yolo11m-img1280 models/pretrained/yolo11m.pt 1280 -1 AdamW 0.001
-run_exp EXP-0004-yolo11m-img1024-batch8 models/pretrained/yolo11m.pt 1024 8 AdamW 0.001
-run_exp EXP-0005-yolo11m-img1280-batch8 models/pretrained/yolo11m.pt 1280 8 AdamW 0.001
+run_exp EXP-0003-yolo11m-img1024-batch8-adamw models/pretrained/yolo11m.pt 1024 8 AdamW
+run_exp EXP-0004-yolo11m-img1024-batch12-adamw models/pretrained/yolo11m.pt 1024 12 AdamW
+run_exp EXP-0005-yolo11m-img960-batch16-adamw models/pretrained/yolo11m.pt 960 16 AdamW
 
 echo "All experiments completed."
