@@ -53,7 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--patience", type=int, default=50)
     parser.add_argument("--save-period", type=int, default=10)
     parser.add_argument("--imgsz", type=int, default=1024)
-    parser.add_argument("--batch", default=-1)
+    parser.add_argument("--batch", type=float, default=-1.0)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--device", default=0)
     parser.add_argument("--seed", type=int, default=42)
