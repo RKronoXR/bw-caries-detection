@@ -8,6 +8,17 @@ from PIL import Image
 
 API_URL = "http://127.0.0.1:8000/predict"
 
+CLASS_COLORS = {
+    "E0": "#00BFFF",
+    "E1": "#00FF7F",
+    "E2": "#FFD700",
+    "E3": "#FF8C00",
+    "E4": "#FF0000",
+    "N1": "#BA55D3",
+    "N2": "#FF1493",
+    "N3": "#8B0000",
+}
+
 st.set_page_config(page_title="CariesWing-Detect", layout="wide")
 
 st.title("CariesWing-Detect")
@@ -42,7 +53,10 @@ def show_interactive_image(image_bytes: bytes, detections: list | None = None) -
     if detections:
         for det in detections:
             x1, y1, x2, y2 = det["xyxy"]
-            label = f"{det['class_name']} {det['confidence']:.2f}"
+            class_name = det["class_name"]
+            conf = det["confidence"]
+            label = f"{class_name} {conf:.2f}"
+            color = CLASS_COLORS.get(class_name, "#00FFFF")
 
             fig.add_shape(
                 type="rect",
@@ -50,7 +64,7 @@ def show_interactive_image(image_bytes: bytes, detections: list | None = None) -
                 y0=y1,
                 x1=x2,
                 y1=y2,
-                line=dict(width=3),
+                line=dict(color=color, width=3),
                 fillcolor="rgba(0,0,0,0)",
             )
 
@@ -61,8 +75,9 @@ def show_interactive_image(image_bytes: bytes, detections: list | None = None) -
                 showarrow=False,
                 xanchor="left",
                 yanchor="bottom",
-                bgcolor="rgba(255,255,255,0.75)",
-                font=dict(size=13),
+                bgcolor=color,
+                font=dict(size=13, color="white"),
+                opacity=0.85,
             )
 
     st.plotly_chart(
@@ -79,6 +94,14 @@ def show_interactive_image(image_bytes: bytes, detections: list | None = None) -
 uploaded_file = st.file_uploader(
     "Upload bitewing image",
     type=["png", "jpg", "jpeg", "tif", "tiff"],
+)
+
+conf_threshold = st.slider(
+    "Confidence threshold",
+    min_value=0.05,
+    max_value=0.95,
+    value=0.45,
+    step=0.05,
 )
 
 if uploaded_file is not None:
@@ -107,7 +130,8 @@ if uploaded_file is not None:
                     uploaded_file.type,
                 )
             }
-            response = requests.post(API_URL, files=files, timeout=120)
+            data = {"conf": str(conf_threshold)}
+            response = requests.post(API_URL, files=files, data=data, timeout=120)
 
         if response.status_code != 200:
             st.error(f"API error: {response.status_code}")
@@ -133,7 +157,8 @@ if uploaded_file is not None:
 
 if st.session_state.result is not None:
     st.success(
-        f"Detection completed. Detections: {st.session_state.result['num_detections']}"
+        f"Detection completed. Detections: {st.session_state.result['num_detections']} "
+        f"at conf={st.session_state.result['confidence_threshold']}"
     )
 
     if st.session_state.annotated_path is not None:

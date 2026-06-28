@@ -2,7 +2,7 @@ from pathlib import Path
 import shutil
 import uuid
 
-from fastapi import FastAPI, File, UploadFile
+from fastapi import FastAPI, File, UploadFile, Form
 from ultralytics import YOLO
 
 MODEL_PATH = Path("models/trained/EXP-0004-yolo11m-img1024-batch12-adamw/weights/best.pt")
@@ -19,7 +19,10 @@ def root():
 
 
 @app.post("/predict")
-def predict(file: UploadFile = File(...)):
+def predict(
+    file: UploadFile = File(...),
+    conf: float = Form(0.45),
+):
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     PRED_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -32,7 +35,7 @@ def predict(file: UploadFile = File(...)):
 
     results = model.predict(
         source=str(input_path),
-        conf=0.25,
+        conf=conf,
         imgsz=1024,
         save=True,
         save_txt=True,
@@ -56,6 +59,7 @@ def predict(file: UploadFile = File(...)):
     return {
         "image_id": image_id,
         "filename": file.filename,
+        "confidence_threshold": conf,
         "num_detections": len(detections),
         "detections": detections,
         "output_dir": str(results[0].save_dir),
