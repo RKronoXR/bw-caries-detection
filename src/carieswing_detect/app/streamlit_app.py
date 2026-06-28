@@ -10,14 +10,36 @@ st.set_page_config(page_title="CariesWing-Detect", layout="wide")
 st.title("CariesWing-Detect")
 st.write("Upload a bitewing radiograph and run caries detection.")
 
+if "result" not in st.session_state:
+    st.session_state.result = None
+
+if "annotated_path" not in st.session_state:
+    st.session_state.annotated_path = None
+
+if "json_text" not in st.session_state:
+    st.session_state.json_text = None
+
+if "label_path" not in st.session_state:
+    st.session_state.label_path = None
+
 uploaded_file = st.file_uploader(
     "Upload bitewing image",
     type=["png", "jpg", "jpeg", "tif", "tiff"],
 )
 
 if uploaded_file is not None:
-    image_slot = st.empty()
-    image_slot.image(uploaded_file, caption="Uploaded image", use_container_width=True)
+    if st.session_state.annotated_path is not None:
+        st.image(
+            str(st.session_state.annotated_path),
+            caption="Annotated image",
+            use_container_width=True,
+        )
+    else:
+        st.image(
+            uploaded_file,
+            caption="Uploaded image",
+            use_container_width=True,
+        )
 
     if st.button("Run detection"):
         with st.spinner("Running caries detection..."):
@@ -44,37 +66,43 @@ if uploaded_file is not None:
             + list(output_dir.glob("*.jpeg"))
         )
 
-        st.success(f"Detection completed. Detections: {result['num_detections']}")
+        label_files = sorted((output_dir / "labels").glob("*.txt"))
 
-        if annotated_images:
-            annotated_path = annotated_images[0]
+        st.session_state.result = result
+        st.session_state.json_text = response.text
+        st.session_state.annotated_path = annotated_images[0] if annotated_images else None
+        st.session_state.label_path = label_files[0] if label_files else None
 
-            image_slot.image(
-                str(annotated_path),
-                caption="Annotated image",
-                use_container_width=True,
-            )
+        st.rerun()
 
-            st.download_button(
-                "Download annotated image",
-                data=annotated_path.read_bytes(),
-                file_name=annotated_path.name,
-                mime="image/png",
-            )
+if st.session_state.result is not None:
+    st.success(
+        f"Detection completed. Detections: {st.session_state.result['num_detections']}"
+    )
+
+    if st.session_state.annotated_path is not None:
+        annotated_path = Path(st.session_state.annotated_path)
 
         st.download_button(
-            "Download JSON",
-            data=response.text,
-            file_name="predictions.json",
-            mime="application/json",
+            "Download annotated image",
+            data=annotated_path.read_bytes(),
+            file_name=annotated_path.name,
+            mime="image/png",
         )
 
-        label_files = sorted((output_dir / "labels").glob("*.txt"))
-        if label_files:
-            label_path = label_files[0]
-            st.download_button(
-                "Download YOLO TXT",
-                data=label_path.read_text(),
-                file_name=label_path.name,
-                mime="text/plain",
-            )
+    st.download_button(
+        "Download JSON",
+        data=st.session_state.json_text,
+        file_name="predictions.json",
+        mime="application/json",
+    )
+
+    if st.session_state.label_path is not None:
+        label_path = Path(st.session_state.label_path)
+
+        st.download_button(
+            "Download YOLO TXT",
+            data=label_path.read_text(),
+            file_name=label_path.name,
+            mime="text/plain",
+        )
