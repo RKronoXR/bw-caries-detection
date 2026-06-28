@@ -16,11 +16,19 @@ uploaded_file = st.file_uploader(
 )
 
 if uploaded_file is not None:
-    st.image(uploaded_file, caption="Uploaded image", use_container_width=True)
+    image_slot = st.empty()
+    image_slot.image(uploaded_file, caption="Uploaded image", use_container_width=True)
 
     if st.button("Run detection"):
-        files = {"file": (uploaded_file.name, uploaded_file.getvalue(), uploaded_file.type)}
-        response = requests.post(API_URL, files=files, timeout=120)
+        with st.spinner("Running caries detection..."):
+            files = {
+                "file": (
+                    uploaded_file.name,
+                    uploaded_file.getvalue(),
+                    uploaded_file.type,
+                )
+            }
+            response = requests.post(API_URL, files=files, timeout=120)
 
         if response.status_code != 200:
             st.error(f"API error: {response.status_code}")
@@ -28,19 +36,24 @@ if uploaded_file is not None:
             st.stop()
 
         result = response.json()
-        st.success("Detection completed")
-
         output_dir = Path(result["output_dir"])
+
         annotated_images = sorted(
             list(output_dir.glob("*.png"))
             + list(output_dir.glob("*.jpg"))
             + list(output_dir.glob("*.jpeg"))
         )
 
+        st.success(f"Detection completed. Detections: {result['num_detections']}")
+
         if annotated_images:
             annotated_path = annotated_images[0]
-            st.subheader("Annotated image")
-            st.image(str(annotated_path), use_container_width=True)
+
+            image_slot.image(
+                str(annotated_path),
+                caption="Annotated image",
+                use_container_width=True,
+            )
 
             st.download_button(
                 "Download annotated image",
@@ -48,9 +61,6 @@ if uploaded_file is not None:
                 file_name=annotated_path.name,
                 mime="image/png",
             )
-
-        st.subheader("Detection JSON")
-        st.json(result)
 
         st.download_button(
             "Download JSON",
