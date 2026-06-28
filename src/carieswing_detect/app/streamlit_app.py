@@ -1,4 +1,5 @@
 from io import BytesIO
+import zipfile
 from pathlib import Path
 
 import pandas as pd
@@ -267,3 +268,33 @@ if st.session_state.result is not None:
             file_name="class_mask.png",
             mime="image/png",
         )
+
+    zip_buffer = BytesIO()
+    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+        if st.session_state.annotated_path is not None:
+            annotated_path = Path(st.session_state.annotated_path)
+            if annotated_path.exists():
+                zip_file.write(annotated_path, arcname=f"annotated/{annotated_path.name}")
+
+        zip_file.writestr("predictions/predictions.json", st.session_state.json_text)
+
+        if st.session_state.label_path is not None:
+            label_path = Path(st.session_state.label_path)
+            if label_path.exists():
+                zip_file.write(label_path, arcname=f"labels/{label_path.name}")
+
+        binary_mask_path = Path(result["binary_mask_path"])
+        class_mask_path = Path(result["class_mask_path"])
+
+        if binary_mask_path.exists():
+            zip_file.write(binary_mask_path, arcname="masks/binary_mask.png")
+
+        if class_mask_path.exists():
+            zip_file.write(class_mask_path, arcname="masks/class_mask.png")
+
+    st.download_button(
+        "Download all results ZIP",
+        data=zip_buffer.getvalue(),
+        file_name="carieswing_results.zip",
+        mime="application/zip",
+    )
