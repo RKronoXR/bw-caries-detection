@@ -44,3 +44,16 @@ models/trained/*
 # Logs and reports
 logs/
 reports/
+
+# Internal/private documents
+docs/internal/
+private/
+secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+.env
+.env.*
+credentials*
+token*
