@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import requests
 import streamlit as st
 
@@ -20,10 +22,49 @@ if uploaded_file is not None:
         files = {"file": (uploaded_file.name, uploaded_file.getvalue(), uploaded_file.type)}
         response = requests.post(API_URL, files=files, timeout=120)
 
-        if response.status_code == 200:
-            result = response.json()
-            st.success("Detection completed")
-            st.json(result)
-        else:
+        if response.status_code != 200:
             st.error(f"API error: {response.status_code}")
             st.text(response.text)
+            st.stop()
+
+        result = response.json()
+        st.success("Detection completed")
+
+        output_dir = Path(result["output_dir"])
+        annotated_images = sorted(
+            list(output_dir.glob("*.png"))
+            + list(output_dir.glob("*.jpg"))
+            + list(output_dir.glob("*.jpeg"))
+        )
+
+        if annotated_images:
+            annotated_path = annotated_images[0]
+            st.subheader("Annotated image")
+            st.image(str(annotated_path), use_container_width=True)
+
+            st.download_button(
+                "Download annotated image",
+                data=annotated_path.read_bytes(),
+                file_name=annotated_path.name,
+                mime="image/png",
+            )
+
+        st.subheader("Detection JSON")
+        st.json(result)
+
+        st.download_button(
+            "Download JSON",
+            data=response.text,
+            file_name="predictions.json",
+            mime="application/json",
+        )
+
+        label_files = sorted((output_dir / "labels").glob("*.txt"))
+        if label_files:
+            label_path = label_files[0]
+            st.download_button(
+                "Download YOLO TXT",
+                data=label_path.read_text(),
+                file_name=label_path.name,
+                mime="text/plain",
+            )
