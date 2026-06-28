@@ -40,3 +40,31 @@
 ## Documentation
 - Every public module must include a docstring.
 - Every important decision must be documented.
+
+## Annotation strategy
+
+The primary YOLO dataset will preserve the original 8-class annotation scheme:
+
+- E0
+- E1
+- E2
+- E3
+- E4
+- N1
+- N2
+- N3
+
+Rationale:
+- Preserve all original severity information.
+- Enable severity classification directly with YOLO.
+- Allow future binary detection datasets to be generated from the same source.
+- Allow future generative AI datasets using lesion crops, approximate masks, bounding boxes, and severity metadata.
+
+Primary model:
+- YOLO11m detection with 8 classes.
+
+Derived outputs planned:
+- Binary caries masks from bounding boxes.
+- Instance-level lesion crops.
+- Metadata JSON per lesion.
+- CSV files for downstream generative AI workflows.
