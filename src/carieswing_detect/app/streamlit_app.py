@@ -1,6 +1,7 @@
 from io import BytesIO
 from pathlib import Path
 
+import pandas as pd
 import plotly.express as px
 import requests
 import streamlit as st
@@ -156,10 +157,72 @@ if uploaded_file is not None:
         st.rerun()
 
 if st.session_state.result is not None:
+    result = st.session_state.result
+    detections = result["detections"]
+
     st.success(
-        f"Detection completed. Detections: {st.session_state.result['num_detections']} "
-        f"at conf={st.session_state.result['confidence_threshold']}"
+        f"Detection completed. Detections: {result['num_detections']} "
+        f"at conf={result['confidence_threshold']}"
     )
+
+    st.subheader("Clinical dashboard")
+
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Detections", result["num_detections"])
+    col2.metric("Confidence threshold", result["confidence_threshold"])
+    if detections:
+        mean_conf = sum(d["confidence"] for d in detections) / len(detections)
+        col3.metric("Mean confidence", f"{mean_conf:.2f}")
+    else:
+        col3.metric("Mean confidence", "N/A")
+
+    if detections:
+        df = pd.DataFrame(detections)
+        df["confidence"] = df["confidence"].round(3)
+
+        class_counts = (
+            df.groupby("class_name")
+            .size()
+            .reset_index(name="count")
+            .sort_values("count", ascending=False)
+        )
+
+        fig_counts = px.bar(
+            class_counts,
+            x="class_name",
+            y="count",
+            title="Detections by class",
+            text="count",
+        )
+        fig_counts.update_layout(
+            xaxis_title="Class",
+            yaxis_title="Number of detections",
+            showlegend=False,
+        )
+        st.plotly_chart(fig_counts, use_container_width=True)
+
+        fig_conf = px.histogram(
+            df,
+            x="confidence",
+            nbins=10,
+            title="Confidence distribution",
+        )
+        fig_conf.update_layout(
+            xaxis_title="Confidence",
+            yaxis_title="Number of detections",
+            showlegend=False,
+        )
+        st.plotly_chart(fig_conf, use_container_width=True)
+
+        with st.expander("Show detection table"):
+            st.dataframe(
+                df[["class_name", "confidence", "xyxy"]],
+                use_container_width=True,
+            )
+    else:
+        st.info("No detections at the selected confidence threshold.")
+
+    st.subheader("Downloads")
 
     if st.session_state.annotated_path is not None:
         annotated_path = Path(st.session_state.annotated_path)
