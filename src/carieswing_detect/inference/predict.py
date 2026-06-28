@@ -16,7 +16,7 @@ def main() -> None:
     parser.add_argument("--imgsz", type=int, default=1024)
     args = parser.parse_args()
 
-    output_dir = Path(args.output)
+    output_dir = Path(args.output).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
 
     model = YOLO(args.model)
@@ -44,7 +44,7 @@ def main() -> None:
                 "xyxy": [float(x) for x in box.xyxy[0].tolist()],
             })
 
-    json_path = output_dir / "predict" / "predictions.json"
+    json_path = Path(results[0].save_dir) / "predictions.json"
     json_path.write_text(json.dumps(json_rows, indent=2))
 
     print("Predictions saved in:", output_dir / "predict")
