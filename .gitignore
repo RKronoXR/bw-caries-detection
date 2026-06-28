@@ -32,3 +32,7 @@ Thumbs.db
 
 # Python packaging
 *.egg-info/
+
+# Ultralytics outputs
+runs/
+*.pt
