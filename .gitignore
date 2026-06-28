@@ -40,3 +40,7 @@ runs/
 # Trained model outputs
 models/trained/*
 !models/trained/.gitkeep
+
+# Logs and reports
+logs/
+reports/
