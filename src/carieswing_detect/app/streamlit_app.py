@@ -22,7 +22,7 @@ CLASS_COLORS = {
 st.set_page_config(page_title="CariesWing-Detect", layout="wide")
 
 st.title("CariesWing-Detect")
-st.write("Upload a bitewing radiograph and run caries detection.")
+st.write("Upload a bitewing radiograph and run caries detection. For the current model, start with confidence 0.25–0.30.")
 
 for key, default in {
     "result": None,
@@ -100,7 +100,7 @@ conf_threshold = st.slider(
     "Confidence threshold",
     min_value=0.05,
     max_value=0.95,
-    value=0.45,
+    value=0.25,
     step=0.05,
 )
 

@@ -21,7 +21,7 @@ def root():
 @app.post("/predict")
 def predict(
     file: UploadFile = File(...),
-    conf: float = Form(0.45),
+    conf: float = Form(0.25),
 ):
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     PRED_DIR.mkdir(parents=True, exist_ok=True)
