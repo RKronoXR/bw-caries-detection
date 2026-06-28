@@ -1,11 +1,18 @@
-FROM ultralytics/ultralytics:latest
+FROM nvcr.io/nvidia/pytorch:25.11-py3
 
 WORKDIR /workspace
 
-COPY requirements-docker.txt /workspace/requirements-docker.txt
-
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements-docker.txt
+RUN pip install --no-cache-dir \
+    ultralytics \
+    opencv-python-headless \
+    fastapi \
+    uvicorn \
+    streamlit \
+    python-multipart \
+    albumentations \
+    pydantic \
+    scikit-learn \
+    ipykernel
 
 COPY . /workspace
 
