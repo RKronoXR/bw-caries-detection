@@ -1,0 +1,16 @@
+opencv-python-headless
+pillow
+numpy
+pandas
+matplotlib
+scikit-learn
+pyyaml
+tqdm
+fastapi
+uvicorn
+streamlit
+python-multipart
+pydantic
+albumentations
+notebook
+ipykernel
